@@ -182,11 +182,16 @@ code{font:15px/1.5 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
   const windows = /Windows/.test(navigator.userAgent);
   document.getElementById('phone').hidden = windows;
   // The download runs in the background, so the page can already show what comes next.
-  for (const button of document.querySelectorAll('.get')) button.addEventListener('click', () => {
-    if (!windows) return;
+  const next = () => {
     document.getElementById('started').hidden = false;
     setTimeout(() => document.getElementById('start').scrollIntoView(), 400);
-  });
+  };
+  for (const button of document.querySelectorAll('.get')) button.addEventListener('click', () => { if (windows) next(); });
+  // panic.akvera.eu/get lands here with #get and starts the download by itself, once: a reload does not do it again.
+  if (location.hash === '#get') {
+    history.replaceState(null, '', location.pathname);
+    if (windows) { next(); location.href = document.querySelector('.get').href; }
+  }
 }
 </script>
 </body>
